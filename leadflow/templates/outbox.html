@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Outbox{% endblock %}
+{% block content %}
+<div class="page-head"><div>
+  <h1>Outbox</h1>
+  <p class="muted">Every email the system sent or prepared. "Preview" means it was kept here instead of being sent (no email set up, or not an allowed test address).</p>
+</div></div>
+{% for e in emails %}
+<details class="card mail-row">
+  <summary><span class="badge {{ e.status }}">{{ e.status }}</span> <strong>{{ e.subject }}</strong> → {{ e.to_email }} <span class="muted small">· {{ e.kind }} · {{ e.created_at | ago }}</span></summary>
+  <pre>{{ e.body }}</pre>
+  {% if e.detail %}<p class="muted small">{{ e.detail }}</p>{% endif %}
+</details>
+{% else %}<p class="muted">No emails yet.</p>{% endfor %}
+{% endblock %}

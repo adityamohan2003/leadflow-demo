@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Review update{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('project_detail', project_id=update.project_id) }}">← {{ update.project_name }}</a>
+<div class="page-head">
+  <div>
+    <h1>Review: {{ update.stage }}</h1>
+    <p class="muted">{{ update.project_name }}, {{ update.suburb }} · site notes: “{{ update.notes }}”</p>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('send_update', update_id=update.id) }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="cards">
+  {% for m in messages %}
+    <div class="card">
+      <div class="row space">
+        <strong>{{ m.full_name }}</strong>
+        {% if m.status == 'sent' %}<span class="badge done">approved</span>
+        {% else %}<label class="check"><input type="checkbox" name="include_{{ m.id }}" checked> include</label>{% endif %}
+      </div>
+      <p class="muted small">{{ m.email }} · finance: {{ m.finance_status | label }}</p>
+      <textarea name="body_{{ m.id }}" rows="15" {{ 'disabled' if m.status == 'sent' }}>{{ m.body }}</textarea>
+    </div>
+  {% endfor %}
+  </div>
+  {% if messages | selectattr('status', 'equalto', 'draft') | list %}
+  <button class="primary">Approve and send selected</button>
+  {% endif %}
+</form>
+{% endblock %}

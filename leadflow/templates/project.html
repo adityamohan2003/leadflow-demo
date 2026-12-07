@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('projects') }}">← All projects</a>
+<div class="page-head">
+  <div>
+    <h1>{{ project.name }}</h1>
+    <p class="muted">{{ project.suburb }} · {{ project.developer }} · current stage <strong>{{ project.stage }}</strong> · expected completion {{ project.expected_completion }}</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Post a site update</h2>
+    <form method="post" action="{{ url_for('create_update', project_id=project.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>New stage
+        <select name="stage">{% for s in stages %}<option {{ 'selected' if s == project.stage }}>{{ s }}</option>{% endfor %}</select>
+      </label>
+      <label>Site notes from the developer
+        <textarea name="notes" rows="5" placeholder="e.g. Level 6 slab poured this week. Windows arrive next month. The display suite is open on Saturdays."></textarea>
+      </label>
+      <button class="primary">Draft personal emails for {{ buyers | length }} buyer(s)</button>
+    </form>
+    <p class="muted small">The AI writes one email per buyer, adds a finance reminder for buyers without pre-approval, and invents nothing beyond these notes.</p>
+  </section>
+
+  <section class="card">
+    <h2>Buyers waiting on this project</h2>
+    <table class="simple">
+      <tr><th>Buyer</th><th>Finance</th></tr>
+      {% for b in buyers %}<tr><td><a href="{{ url_for('lead_detail', lead_id=b.id) }}">{{ b.full_name }}</a></td><td>{{ b.finance_status | label }}</td></tr>
+      {% else %}<tr><td colspan="2" class="muted">No buyers yet.</td></tr>{% endfor %}
+    </table>
+
+    <h2>Past updates</h2>
+    {% for u in updates %}
+      <div class="mail"><a href="{{ url_for('review_update', update_id=u.id) }}"><strong>{{ u.stage }}</strong></a> · {{ u.sent or 0 }}/{{ u.total }} approved <div class="muted small">{{ u.created_at | ago }}</div></div>
+    {% else %}<p class="muted">None yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

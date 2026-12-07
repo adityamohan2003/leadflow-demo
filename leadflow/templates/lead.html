@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.full_name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('dashboard') }}">← All leads</a>
+<div class="page-head">
+  <div>
+    <h1>{{ lead.full_name }} <span class="badge {{ lead.score }}">{{ lead.score }}</span></h1>
+    <p class="muted">{{ lead.email }} · {{ lead.phone or 'no phone' }} · from {{ lead.source }} · {{ lead.created_at | ago }} · owner {{ lead.assigned_to }}</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>What the buyer wrote</h2>
+    <blockquote>{{ lead.message or '(no message)' }}</blockquote>
+    {% if lead.price_entered %}<p class="muted">Calculator price {{ lead.price_entered | money }} → estimated cashback {{ lead.cashback_estimate | money }}</p>{% endif %}
+
+    <h2>{{ 'What the AI extracted' if lead.extracted_by == 'ai' else 'What the system extracted' }}</h2>
+    <dl class="facts">
+      <dt>Buyer type</dt><dd>{{ lead.buyer_type | label }}</dd>
+      <dt>Budget</dt><dd>{{ lead.budget_aud | money }}</dd>
+      <dt>Areas</dt><dd>{{ lead.suburbs | join(', ') or '—' }}</dd>
+      <dt>Timeline</dt><dd>{{ (lead.timeline_months ~ ' months') if lead.timeline_months else '—' }}</dd>
+      <dt>Finance</dt><dd>{{ lead.finance_status | label }}</dd>
+      <dt>Bedrooms</dt><dd>{{ lead.bedrooms or '—' }}</dd>
+      <dt>Summary</dt><dd>{{ lead.summary }}</dd>
+    </dl>
+    <p class="muted small">Extracted by: {{ lead.extracted_by }}</p>
+
+    <h2>Why it scored {{ lead.score }} ({{ lead.score_points }} points)</h2>
+    <ul class="reasons">{% for r in lead.score_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    <p class="muted small">Scoring uses plain rules (4+ points = hot, 2–3 = warm), not the AI, so every score can be explained.</p>
+    {% if lead.seconds_to_alert %}<p class="good-text">Sales was alerted {{ lead.seconds_to_alert }} seconds after the enquiry arrived.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Follow-up draft</h2>
+    <p class="muted small">Written by AI. Nothing reaches the buyer until a person approves it.</p>
+    <form method="post" action="{{ url_for('approve_follow_up', lead_id=lead.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <textarea name="body" rows="11">{{ lead.follow_up_draft }}</textarea>
+      <button class="primary">{{ 'Send again' if lead.status == 'follow_up_sent' else 'Approve and send' }}</button>
+    </form>
+
+    {% if lead.status != 'reserved' %}
+    <h2>Buyer reserved a property?</h2>
+    <form method="post" action="{{ url_for('reserve', lead_id=lead.id) }}" class="row">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <select name="project_id">{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}, {{ p.suburb }}</option>{% endfor %}</select>
+      <button>Mark as reserved</button>
+    </form>
+    <p class="muted small">Reserved buyers automatically get construction updates for their project.</p>
+    {% endif %}
+
+    <h2>Emails to this buyer</h2>
+    {% for e in sent %}
+      <div class="mail"><strong>{{ e.subject }}</strong> <span class="badge {{ e.status }}">{{ e.status }}</span><div class="muted small">{{ e.kind }} · {{ e.created_at | ago }}</div></div>
+    {% else %}<p class="muted">None yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

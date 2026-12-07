@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Leads{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Leads</h1>
+    <p class="muted">Every enquiry is captured, acknowledged, read by AI and scored by clear rules. Hot leads alert sales instantly.</p>
+  </div>
+  <form method="post" action="{{ url_for('reset_demo') }}" onsubmit="return confirm('Reset all demo data?')">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="ghost">Reset demo data</button>
+  </form>
+</div>
+
+<div class="stats">
+  <div class="stat"><span>Open leads</span><strong>{{ stats.total or 0 }}</strong></div>
+  <div class="stat hot"><span>Hot</span><strong>{{ stats.hot or 0 }}</strong></div>
+  <div class="stat warm"><span>Warm</span><strong>{{ stats.warm or 0 }}</strong></div>
+  <div class="stat cold"><span>Cold</span><strong>{{ stats.cold or 0 }}</strong></div>
+  <div class="stat"><span>Needs review</span><strong>{{ stats.review or 0 }}</strong></div>
+  <div class="stat"><span>Avg time to alert sales</span><strong>{{ (stats.avg_alert ~ ' s') if stats.avg_alert else '—' }}</strong></div>
+</div>
+
+<div class="chips">
+  <a href="{{ url_for('dashboard') }}" class="{{ 'on' if not score_filter }}">All</a>
+  {% for s in ['hot', 'warm', 'cold'] %}
+  <a href="{{ url_for('dashboard', score=s) }}" class="{{ 'on' if score_filter == s }}">{{ s | capitalize }}</a>
+  {% endfor %}
+</div>
+
+<table class="leads">
+  <thead>
+    <tr><th>Score</th><th>Buyer</th><th>Budget</th><th>Areas</th><th>Timeline</th><th>Finance</th><th>Source</th><th>Owner</th><th>Received</th></tr>
+  </thead>
+  <tbody>
+  {% for l in leads %}
+    <tr onclick="location.href='{{ url_for('lead_detail', lead_id=l.id) }}'">
+      <td><span class="badge {{ l.score }}">{{ l.score }}</span>
+        {% if l.status == 'needs_review' %}<span class="badge review">review</span>{% endif %}
+        {% if l.status == 'follow_up_sent' %}<span class="badge done">replied</span>{% endif %}</td>
+      <td><a href="{{ url_for('lead_detail', lead_id=l.id) }}"><strong>{{ l.full_name }}</strong></a>
+        <div class="muted small">{{ l.summary }}</div></td>
+      <td>{{ l.budget_aud | money }}</td>
+      <td>{{ l.suburbs | join(', ') or '—' }}</td>
+      <td>{{ (l.timeline_months ~ ' mo') if l.timeline_months else '—' }}</td>
+      <td>{{ l.finance_status | label }}</td>
+      <td>{{ l.source }}</td>
+      <td>{{ l.assigned_to }}</td>
+      <td class="muted">{{ l.created_at | ago }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted">No leads yet. Submit the buyer form to see one arrive.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

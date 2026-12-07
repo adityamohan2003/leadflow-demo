@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Thanks{% endblock %}
+{% block body_class %}public{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>Thanks, {{ first_name }}!</h1>
+  {% if estimate %}
+  <p class="big">Your estimated cashback: <strong>{{ estimate | money }}</strong></p>
+  {% endif %}
+  <p>We've emailed you a confirmation. A property specialist will be in touch soon.</p>
+  <a class="button" href="{{ url_for('index') }}">Back</a>
+</section>
+{% endblock %}

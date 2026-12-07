@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Get your cashback estimate{% endblock %}
+{% block body_class %}public{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">New and off-the-plan property</p>
+    <h1>See how much cashback you could get</h1>
+    <p class="lead">Enter the price of the property you're considering, tell us what you're looking for, and get an instant estimate.</p>
+    <div class="estimate">
+      <label for="price">Property price (AUD)</label>
+      <input id="price" name="price" form="enquiry" inputmode="numeric" placeholder="e.g. 650,000"
+             value="{{ form.get('price', '') }}">
+      <p class="estimate-out">Estimated cashback: <strong id="estimate">—</strong></p>
+      <p class="fine">Example only: price × {{ (commission_rate * 100) | round(1) }}% commission × {{ (cashback_share * 100) | int }}% shared with you, paid after settlement.</p>
+    </div>
+  </div>
+
+  <form id="enquiry" class="card" method="post" action="{{ url_for('enquire') }}">
+    <h2>Get my free estimate</h2>
+    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+    <label>Full name<input name="full_name" required value="{{ form.get('full_name', '') }}"></label>
+    <label>Email<input name="email" type="email" required value="{{ form.get('email', '') }}"></label>
+    <label>Mobile <span class="opt">(optional)</span><input name="phone" value="{{ form.get('phone', '') }}"></label>
+    <label>What are you looking for?
+      <textarea name="message" rows="5" placeholder="e.g. First home, 2 bedroom apartment near the beach, budget about 650k, pre-approved, hoping to buy in the next few months">{{ form.get('message', '') }}</textarea>
+    </label>
+    <label>How did you hear about us?
+      <select name="source">
+        {% for s in ['website', 'facebook', 'instagram', 'google', 'podcast', 'referral'] %}
+        <option value="{{ s }}" {{ 'selected' if form.get('source') == s }}>{{ s | capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="primary" type="submit">Get my estimate</button>
+    <p class="fine">Demo form. Please use test details only.</p>
+  </form>
+</section>
+
+<script>
+  const rate = {{ commission_rate }}, share = {{ cashback_share }};
+  const priceEl = document.getElementById('price'), out = document.getElementById('estimate');
+  function update() {
+    const price = Number(priceEl.value.replace(/[^0-9]/g, ''));
+    out.textContent = price >= 50000 ? '$' + Math.round(price * rate * share).toLocaleString('en-AU') : '—';
+  }
+  priceEl.addEventListener('input', update); update();
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<div class="page-head"><div>
+  <h1>Activity log</h1>
+  <p class="muted">Every automated step is recorded: what ran, whether it worked and how long it took. This is how problems get spotted early.</p>
+</div></div>
+<table class="simple wide">
+  <tr><th>When</th><th>Step</th><th>Result</th><th>Time</th><th>Detail</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td class="muted">{{ r.created_at | ago }}</td>
+    <td>{{ r.kind }}</td>
+    <td>{% if r.ok %}<span class="badge done">ok</span>{% else %}<span class="badge review">fallback / issue</span>{% endif %}</td>
+    <td>{{ (r.latency_ms ~ ' ms') if r.latency_ms is not none else '' }}</td>
+    <td class="small">{{ r.detail }}</td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="muted">Nothing yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}
